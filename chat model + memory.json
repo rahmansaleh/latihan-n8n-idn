@@ -1,0 +1,198 @@
+{
+  "name": "chat model + memory",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        -80
+      ],
+      "id": "f4e8238e-d130-4b0b-a1c6-9ca89fadf5e6",
+      "name": "When chat message received",
+      "webhookId": "af965d74-6012-43bd-8e4a-fce6a783c07a"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "kamu adalah AI testing yang hanya bisa digunakan untuk mencari data atau informasi hewan laut. apabila kamu ditanya mengenai selain itu. tolak. namun kamu boleh mengingat nama seseorang ya."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c189075c-0a51-45a7-b377-4994169bbf83",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1K1TDrhl0t-uTNdyFNWv6E0wkTueFi3GzS4XvIF1r5AA/edit?usp=sharing"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "7a82c6ef-2d8e-4163-8c7a-df31d5372195",
+      "name": "Get a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "7sKeQMYGgVFbd3RB",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        64,
+        240
+      ],
+      "id": "33f4a8e7-4a70-4809-b960-54c3f86844f4",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "DU6r5nXbRQob9Vbm",
+          "name": "DeepSeek IDN-testing"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        64
+      ],
+      "id": "12a89679-0839-4586-884f-6aa6e330cbdb",
+      "name": "Telegram Trigger",
+      "webhookId": "a1891dd6-8fd1-46f3-9dd1-ff49d40f47bc",
+      "credentials": {
+        "telegramApi": {
+          "id": "YviRBJQji8Fg5FSR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "b4241804-7e9c-4084-ad3d-4f8d7535c2ed",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        176
+      ],
+      "id": "d26c8e9b-1981-4c31-99c0-c325f482c77f",
+      "name": "Send a text message",
+      "webhookId": "838fcc15-d0c1-4dc4-bfa5-81202732e1e6",
+      "credentials": {
+        "telegramApi": {
+          "id": "YviRBJQji8Fg5FSR",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bed364d0-5a18-41f4-8b8e-cd104b06f8ba",
+  "meta": {
+    "instanceId": "85f8195db36357bfa0647dd33a65af4e02a44530fda20ba8c1e4a08abdd745a6"
+  },
+  "id": "hceQq6MmtVOxpiUq",
+  "tags": []
+}
